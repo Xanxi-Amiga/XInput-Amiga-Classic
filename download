@@ -1,0 +1,4 @@
+Output/
+Dist/
+__pycache__/
+*.pyc
