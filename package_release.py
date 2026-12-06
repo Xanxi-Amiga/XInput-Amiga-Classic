@@ -7,7 +7,6 @@ import hashlib
 import io
 import struct
 import zipfile
-import shutil
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'Output'
@@ -59,21 +58,20 @@ def main():
     expected = ''.join(hashlib.sha256(data).hexdigest() + '  ' + name + '\n' for name, data in binaries.items())
     if (OUT / 'SHA256SUMS.txt').read_text(encoding='ascii') != expected:
         raise SystemExit('SHA256 mismatch: run build_all.sh again')
-    files = ['README.md', 'LICENSE', 'LICENSE-MIT', 'CREDITS.md', 'CHANGELOG.md', 'RELEASE.md', 'XInputClassic.readme', 'build_all.py', 'build_all.sh', 'package_release.py', '.gitignore']
+    files = ['README.md', 'LICENSE', 'LICENSE-MIT', 'CREDITS.md', 'CHANGELOG.md', 'RELEASE.md', 'build_all.py', 'build_all.sh', 'package_release.py', '.gitignore']
     sources = {name: (ROOT / name).read_bytes() for name in files}
     for folder in ('source', 'docs', 'tests'):
         for p in sorted((ROOT / folder).rglob('*')):
             if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc':
                 sources[p.relative_to(ROOT).as_posix()] = p.read_bytes()
     entries = dict(binaries)
-    for name in ('README.md', 'LICENSE', 'LICENSE-MIT', 'CREDITS.md', 'CHANGELOG.md', 'XInputClassic.readme'):
+    for name in ('README.md', 'LICENSE', 'LICENSE-MIT', 'CREDITS.md', 'CHANGELOG.md'):
         entries[name] = sources[name]
     entries['SHA256SUMS.txt'] = expected.encode('ascii')
     entries['Source.zip'] = make_zip(sources)
     DIST.mkdir(exist_ok=True)
     (DIST / 'XInputClassic-1.0.zip').write_bytes(make_zip(entries))
     (DIST / 'XInputClassic.lha').write_bytes(make_lha(entries))
-    shutil.copyfile(ROOT / 'XInputClassic.readme', DIST / 'XInputClassic.readme')
     for p in sorted(DIST.iterdir()):
         if p.is_file():
             print(p.name, p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest())
