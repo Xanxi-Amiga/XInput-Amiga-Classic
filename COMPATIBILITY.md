@@ -18,4 +18,4 @@ Please include your Amiga model, USB hardware, Poseidon version, game controller
 
 This list is based on actual hardware testing. Controllers and USB interfaces not listed here are not necessarily incompatible.
 
-Last updated: December 6, 2026.
+Last updated: December 22, 2026.
